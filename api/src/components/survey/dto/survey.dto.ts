@@ -1,4 +1,5 @@
 import { Field, ID, ObjectType } from '@nestjs/graphql';
+import { Submission } from '../../submission/dto';
 
 @ObjectType()
 export class Survey {
@@ -16,4 +17,7 @@ export class Survey {
 
   @Field()
   createdAt: Date;
+
+  @Field(() => Submission, { nullable: true })
+  activeDraft?: Submission;
 }
