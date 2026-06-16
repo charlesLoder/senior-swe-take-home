@@ -1,10 +1,13 @@
+import { isNull, relations } from 'drizzle-orm';
 import {
+  bigint,
+  date,
+  index,
+  jsonb,
   pgTable,
   text,
   timestamp,
-  jsonb,
-  bigint,
-  index,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 export const surveys = pgTable('surveys', {
@@ -30,5 +33,31 @@ export const auditEvents = pgTable(
   (t) => [index('audit_events_kind_idx').on(t.kind)],
 );
 
-// NOTE: the `submissions` table is part of the candidate's task.
-// Define it here when you build the Submission domain.
+export const submissions = pgTable(
+  'submissions',
+  {
+    id: text('id').primaryKey(),
+    survey_id: text('survey_id')
+      .references(() => surveys.id)
+      .notNull(),
+    team_member: text('team_member').notNull(),
+    due_date: date({ mode: 'date' }).notNull(),
+    finalized_at: timestamp('finalized_at', { withTimezone: true }),
+    created_at: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('submissions_survey_id_idx').on(table.survey_id),
+    uniqueIndex('one_open_draft_per_survey_team_member')
+      .on(table.survey_id, table.team_member)
+      .where(isNull(table.finalized_at)),
+  ],
+);
+
+export const submissionRelations = relations(submissions, ({ one }) => ({
+  survey: one(surveys, {
+    fields: [submissions.survey_id],
+    references: [surveys.id],
+  }),
+}));
