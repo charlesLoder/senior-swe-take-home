@@ -1,4 +1,8 @@
 import { Module } from '@nestjs/common';
+import { WriteSubmissionAudit } from './submission-audit.handler';
+import { SubmissionRepository } from './submission.repository';
+import { SubmissionResolver } from './submission.resolver';
+import { SubmissionService } from './submission.service';
 
 /**
  * Your task lives here.
@@ -22,6 +26,12 @@ import { Module } from '@nestjs/common';
  * See the root README.md for the full brief.
  */
 @Module({
-  providers: [],
+  providers: [
+    SubmissionService,
+    SubmissionResolver,
+    SubmissionRepository,
+    WriteSubmissionAudit,
+  ],
+  exports: [SubmissionService],
 })
 export class SubmissionModule {}
