@@ -30,5 +30,21 @@ export const auditEvents = pgTable(
   (t) => [index('audit_events_kind_idx').on(t.kind)],
 );
 
-// NOTE: the `submissions` table is part of the candidate's task.
-// Define it here when you build the Submission domain.
+export const submissions = pgTable(
+  'submissions',
+  {
+    id: text('id').primaryKey(),
+    surveyId: text('survey_id')
+      .notNull()
+      .references(() => surveys.id),
+    teamMember: text('team_member').notNull(),
+    dueDate: text('due_date').notNull(),
+    finalizedAt: timestamp('finalized_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('submissions_survey_id_idx').on(t.surveyId),
+  ],
+);

@@ -15,14 +15,32 @@ scalar DateTime
 
 type Mutation {
   createSurvey(input: CreateSurveyInput!): Survey!
+  finalizeSubmission(submissionId: ID!): Submission!
+  startSubmission(input: StartSubmissionInput!): Submission!
 }
 
 type Query {
+  submissions(surveyId: ID): [Submission!]!
   survey(id: ID!): Survey!
   surveys: [Survey!]!
 }
 
+input StartSubmissionInput {
+  dueDate: String!
+  surveyId: String!
+  teamMember: String!
+}
+
+type Submission {
+  dueDate: String!
+  finalizedAt: DateTime
+  id: ID!
+  survey: Survey!
+  teamMember: String!
+}
+
 type Survey {
+  activeDraft: Submission
   category: String!
   code: String!
   createdAt: DateTime!
